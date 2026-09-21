@@ -3,386 +3,602 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Para Ti 🌹</title>
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-
+    <title>Feliz Primavera 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        /* === VARIABLES & RESET === */
         :root {
-            /* Nuevos tonos de fondo basados en tu imagen (Arena/Beige cálido) */
-            --bg-center: #efeadb; 
-            --bg-edge: #d8cec0;   
-            
-            /* Colores del sobre y carta */
-            --env-dark: #2b060a; 
-            --env-front: #3e0c13; 
-            --env-flap: #4a1018; 
-            --card-bg: rgba(98, 88, 88, 0.98); 
-            
-            /* Detalles */
-            --gold: #d4af37;
-            --gold-dim: rgba(212, 175, 55, 0.4);
-            --text-light: #f5f0f0;
-            --btn-red: #5e1117;
+            --primary: #9b59b6;
+            --primary-light: #e0c3fc;
+            --accent: #f1c40f;
+            --bg-color: #f8f0f8;
+            --text-dark: #4a4a4a;
+            --white: #ffffff;
         }
 
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Montserrat', sans-serif;
-            /* Fondo corregido: Gradiente radial suave */
-            background: radial-gradient(circle at center, var(--bg-center) 0%, var(--bg-edge) 100%);
-            color: var(--text-light);
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            position: relative;
+            overflow: hidden;
         }
 
-        /* === SOBRE INTERACTIVO === */
-        .envelope-container {
+        /* Animación de fondo: Lluvia de pétalos */
+        #falling-petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            top: -10%;
+            user-select: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-5vh) rotate(0deg) scale(0.8); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(105vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* Contenedor Principal (Mobile-First SPA) */
+        #app {
             position: relative;
-            width: 320px;
-            height: 220px;
-            margin-top: 100px;
-            cursor: pointer;
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(155, 89, 182, 0.15);
+            overflow: hidden;
             z-index: 10;
         }
 
-        .envelope-back {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background-color: var(--env-dark);
-            border-radius: 5px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-            z-index: 1;
+        @media (min-width: 501px) {
+            #app {
+                height: 90vh;
+                max-height: 800px;
+                border-radius: 20px;
+            }
         }
 
-        .envelope-front {
+        /* Vistas (SPA Logic) */
+        .view {
             position: absolute;
-            bottom: 0; left: 0;
-            width: 100%; height: 100%;
-            background-color: var(--env-front);
-            clip-path: polygon(0 100%, 100% 100%, 100% 35%, 50% 70%, 0 35%);
-            z-index: 4;
-            border-radius: 0 0 5px 5px;
-        }
-
-        .envelope-flap {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 65%;
-            background-color: var(--env-flap);
-            clip-path: polygon(0 0, 100% 0, 50% 100%);
-            z-index: 5;
-            transform-origin: top;
-            transition: transform 0.6s ease-in-out, z-index 0s 0.3s;
-            border-radius: 5px 5px 0 0;
-        }
-
-        .hint {
-            position: absolute;
-            bottom: -50px;
+            top: 0;
+            left: 0;
             width: 100%;
-            text-align: center;
-            color: #6b605a;
-            font-size: 0.95rem;
-            font-weight: 500;
-            animation: pulseHint 2s infinite;
-            transition: opacity 0.3s;
-        }
-
-        /* === CARTA (Bug Fix: Oculta hasta abrir) === */
-        .card {
-            position: absolute;
-            bottom: 10px;
-            left: 5%;
-            width: 90%;
-            background: var(--card-bg);
-            border: 1px solid var(--gold-dim);
-            border-radius: 12px;
-            padding: 1.5rem 1rem;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            
-            /* Estado inicial oculto y minimizado */
-            z-index: 2;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px) scale(0.85);
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, visibility 0s 0.8s;
-            pointer-events: none; 
-        }
-
-        /* === ANIMACIÓN DE APERTURA === */
-        .envelope-container.open .envelope-flap {
-            transform: rotateX(180deg);
-            z-index: 1;
-        }
-
-        .envelope-container.open .card {
-            /* Estado visible y deslizado hacia arriba */
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(-130px) scale(1);
-            z-index: 6; 
-            pointer-events: auto; 
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s, opacity 0.6s ease 0.3s, visibility 0s 0s;
-        }
-
-        .envelope-container.open .hint {
-            opacity: 0;
-        }
-
-        /* === TEXTOS Y BOTONES === */
-        h1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2.2rem;
-            color: var(--gold);
-            margin-bottom: 0.8rem;
-            font-weight: 600;
-        }
-
-        p.message {
-            font-size: 0.95rem;
-            font-weight: 300;
-            line-height: 1.5;
-            margin-bottom: 1.8rem;
-            color: #e5e5e5;
-            padding: 0 10px;
-        }
-
-        .buttons-container {
+            height: 100%;
+            padding: 2rem;
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
             align-items: center;
-            position: relative;
-            min-height: 160px;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: scale(0.95);
+            overflow-y: auto;
         }
 
-        button {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 500;
-            padding: 0.8rem 2rem;
-            border-radius: 30px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 85%;
-            touch-action: manipulation;
-        }
-
-        .btn-yes {
-            background: var(--btn-red);
-            color: var(--text-light);
-            border: 1px solid var(--gold);
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
-        }
-
-        .btn-maybe {
-            background: transparent;
-            color: var(--gold);
-            border: 1px solid var(--gold-dim);
-        }
-
-        .btn-no {
-            background: rgba(255, 255, 255, 0.05);
-            color: #9a9a9a;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: top 0.3s ease, left 0.3s ease;
+        .view.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
             z-index: 20;
         }
 
-        /* === MODALES === */
-        .modal {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.4s ease;
-            z-index: 100;
+        /* Tipografía y Elementos Comunes */
+        h1, h2 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
         }
 
-        .modal.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .modal-content {
-            background: var(--card-bg);
-            border: 1px solid var(--gold);
-            border-radius: 12px;
-            padding: 2rem;
-            width: 85%;
-            max-width: 320px;
-            text-align: center;
-            transform: translateY(20px);
-            transition: transform 0.4s ease;
-        }
-
-        .modal.active .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal h2 {
-            font-family: 'Cormorant Garamond', serif;
-            color: var(--gold);
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
-        }
-
-        .modal p {
-            font-size: 0.9rem;
-            line-height: 1.5;
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
             margin-bottom: 1.5rem;
         }
 
-        .btn-close {
-            background: transparent;
-            color: var(--text-light);
-            border: 1px solid var(--text-light);
-            width: auto;
-            padding: 0.5rem 1.5rem;
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--primary-light);
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+            margin-bottom: 1.5rem;
+            background: var(--white);
         }
 
-        @keyframes pulseHint {
-            0% { opacity: 0.5; }
-            50% { opacity: 1; }
-            100% { opacity: 0.5; }
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button, .btn-link {
+            width: 100%;
+            max-width: 280px;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: var(--white);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.3);
+            gap: 0.5rem;
+        }
+
+        button:active, .btn-link:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            box-shadow: none;
+        }
+
+        .youtube-link {
+            background: linear-gradient(135deg, #ff4b2b, #ff416c);
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.3);
+            margin: 2rem 0;
+            animation: pulse 2s infinite;
+        }
+
+        /* Vista: Login */
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Vista: Menú (Carrusel) */
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .menu-card {
+            padding: 1.2rem;
+            border: 2px solid var(--primary-light);
+            border-radius: 15px;
+            background: var(--white);
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .menu-card.selected {
+            border-color: var(--accent);
+            background: #fffdf0;
+            color: #d4ac0d;
+            transform: scale(1.08);
+            opacity: 1;
+            box-shadow: 0 8px 20px rgba(241, 196, 15, 0.2);
+        }
+
+        .menu-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Vista: Carta Interactiva */
+        .flower-border {
+            font-size: 1.5rem;
+            letter-spacing: 0.5rem;
+            color: var(--primary-light);
+            margin: 1rem 0;
+        }
+
+        #btn-seed {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            animation: pulse 2s infinite;
+            margin: 2rem 0;
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .tree-wrapper {
+            height: 0;
+            width: 100%;
+            max-width: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 0 auto;
+            transition: height 0.5s ease;
+            overflow: visible;
+        }
+
+        .tree-wrapper.active {
+            height: 180px;
+            margin-bottom: 1rem;
+        }
+
+        /* Animación Avanzada del Árbol */
+        #svg-tree {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        #tree-trunk, #tree-canopy, .tree-flower {
+            transform-box: fill-box;
+        }
+
+        #tree-trunk {
+            transform-origin: bottom center;
+            transform: scaleY(0);
+        }
+
+        #tree-canopy {
+            transform-origin: center center;
+            transform: scale(0);
+        }
+
+        .tree-flower {
+            transform-origin: center center;
+            transform: scale(0);
+        }
+
+        /* Clases que se activan con JS */
+        #svg-tree.grown #tree-trunk {
+            animation: growUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        #svg-tree.grown #tree-canopy {
+            animation: popBounce 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s forwards;
+        }
+
+        #svg-tree.grown .tree-flower:nth-child(1) { animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s forwards; }
+        #svg-tree.grown .tree-flower:nth-child(2) { animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.4s forwards; }
+        #svg-tree.grown .tree-flower:nth-child(3) { animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.6s forwards; }
+        #svg-tree.grown .tree-flower:nth-child(4) { animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s forwards; }
+        #svg-tree.grown .tree-flower:nth-child(5) { animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.0s forwards; }
+
+        @keyframes growUp {
+            0% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        #typewriter-text {
+            min-height: 120px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            line-height: 1.6;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        /* Keyframes Globales */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
         }
     </style>
 </head>
 <body>
 
-    <!-- Contenedor del Sobre interactivo -->
-    <div class="envelope-container" id="envelopeWrapper">
-        <div class="envelope-back"></div>
-        <div class="envelope-flap"></div>
-        <div class="envelope-front"></div>
-        
-        <div class="hint">Toca el sobre para abrir 💌</div>
+    <!-- Lluvia de pétalos generada dinámicamente -->
+    <div id="falling-petals"></div>
 
-        <!-- Carta -->
-        <main class="card" id="cardElement">
-            <h1>Para Ti 🌹</h1>
-            <p class="message">
-                Prometo que es mi última osadía por esta semana: ¿nos vemos este sábado para tomar ese cafe que nos quedó pendiente?
-            </p>
-            
-            <div class="buttons-container">
-                <button class="btn-yes" id="btnYes">Sí, acepto</button>
-                <button class="btn-maybe" id="btnMaybe">Tal vez...</button>
-                <button class="btn-no" id="btnNo">No, gracias</button>
+    <div id="app">
+        <!-- VISTA 1: LOGIN -->
+        <section id="view-login" class="view active">
+            <div class="lock-icon">🌸</div>
+            <h2>Bienvenida</h2>
+            <p>Esto se desbloquea con tu nombre (Cami) ✨</p>
+            <input type="text" id="login-input" placeholder="Ingresa tu nombre..." autocomplete="off">
+            <button id="btn-unlock">Desbloquear 🔓</button>
+        </section>
+
+        <!-- VISTA 2: MENÚ / CARRUSEL -->
+        <section id="view-menu" class="view">
+            <h2>Elige una sorpresa 🎁</h2>
+            <div class="menu-grid">
+                <div class="menu-card selected" data-target="view-letter">💌 Carta</div>
+                <div class="menu-card" data-target="view-music">🎧 Música</div>
+                <div class="menu-card" data-target="view-message">💬 Mensaje</div>
             </div>
-        </main>
+            <div class="menu-controls">
+                <button id="btn-random" class="btn-outline">Giro Aleatorio 🎲</button>
+                <button id="btn-choose">Elegir ✨</button>
+            </div>
+        </section>
+
+        <!-- VISTA 3: CARTA INTERACTIVA -->
+        <section id="view-letter" class="view">
+            <div class="flower-border">✿ ❀ ✿ ❀ ✿</div>
+            <h2 id="letter-title">Estas flores son para ti 💐</h2>
+            
+            <button id="btn-seed">🌱 Haz clic aquí</button>
+            
+            <div class="tree-wrapper" id="tree-container">
+                <!-- SVG Inline Mejorado y Animado por partes -->
+                <svg id="svg-tree" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <g id="tree-trunk">
+                        <path d="M 45,100 C 45,70 42,50 50,40 C 58,50 55,70 55,100 Z" fill="#8d6e63"/>
+                        <path d="M 48,60 Q 30,45 25,30" stroke="#8d6e63" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M 52,55 Q 70,40 75,25" stroke="#8d6e63" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </g>
+                    
+                    <g id="tree-canopy">
+                        <circle cx="35" cy="35" r="18" fill="#f1c40f" opacity="0.95"/>
+                        <circle cx="65" cy="35" r="18" fill="#e0c3fc" opacity="0.95"/>
+                        <circle cx="25" cy="25" r="12" fill="#d8a7e0" opacity="0.95"/>
+                        <circle cx="75" cy="25" r="12" fill="#f1c40f" opacity="0.95"/>
+                        <circle cx="50" cy="20" r="15" fill="#e0c3fc" opacity="0.95"/>
+                        <circle cx="50" cy="45" r="22" fill="#d8a7e0" opacity="0.95"/>
+                        <circle cx="50" cy="30" r="25" fill="#f1c40f" opacity="0.85"/>
+                    </g>
+
+                    <circle cx="30" cy="30" r="3.5" fill="#ffffff" class="tree-flower" opacity="0.9"/>
+                    <circle cx="60" cy="40" r="3" fill="#ffffff" class="tree-flower" opacity="0.9"/>
+                    <circle cx="45" cy="22" r="4" fill="#ffffff" class="tree-flower" opacity="0.9"/>
+                    <circle cx="70" cy="20" r="2.5" fill="#ffffff" class="tree-flower" opacity="0.9"/>
+                    <circle cx="50" cy="50" r="3" fill="#ffffff" class="tree-flower" opacity="0.9"/>
+                </svg>
+            </div>
+
+            <p id="typewriter-text"></p>
+            <div class="flower-border">❀ ✿ ❀ ✿ ❀</div>
+            <button class="btn-back">🔙 Volver al Menú</button>
+        </section>
+
+        <!-- VISTA 4: MÚSICA -->
+        <section id="view-music" class="view">
+            <h2>Esta canción es para ti 🎶</h2>
+            <p>Por si aún no la has escuchado, te la dedico.</p>
+            
+            <!-- Enlace de texto estilizado hacia YouTube -->
+            <a href="https://www.youtube.com/watch?v=H4nwb_4D-Q4" target="_blank" rel="noopener noreferrer" class="btn-link youtube-link">
+                ▶️ Escuchar la canción
+            </a>
+
+            <button class="btn-back">🔙 Volver al Menú</button>
+        </section>
+
+        <!-- VISTA 5: MENSAJES -->
+        <section id="view-message" class="view">
+            <h2>Para terminar... 💌</h2>
+            <p>Me encantaría saber qué piensas de esta pequeña sorpresa.</p>
+            <a href="https://api.whatsapp.com/send?phone=595981771001&text=Gracias%20por%20la%20sorpresa%2C%20ahora%20espero%20la%20que%20falta%20%F0%9F%8C%BC%F0%9F%92%9B" target="_blank" rel="noopener noreferrer" class="btn-link">
+                Mensaje Sorpresa 🌼💛
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=595981771001&text=Mis%20pensamientos%20de%20este%20regalo%3A%20" target="_blank" rel="noopener noreferrer" class="btn-link btn-outline">
+                Mis Pensamientos 💭
+            </a>
+            <br>
+            <button class="btn-back">🔙 Volver al Menú</button>
+        </section>
     </div>
 
-    <!-- Modal: Éxito (Sí) -->
-    <div class="modal" id="modalYes">
-        <div class="modal-content">
-            <h2>Cita Agendada ✨</h2>
-            <p>La magia acaba de comenzar. Preparando los detalles...</p>
-        </div>
-    </div>
-
-    <!-- Modal: Denegado (Tal Vez) -->
-    <div class="modal" id="modalMaybe">
-        <div class="modal-content">
-            <h2>Acceso Denegado 🌹</h2>
-            <p>Esa opción está deshabilitada por exceso de indecisión. Solo puedes escoger entre el SÍ y el NO.</p>
-            <button class="btn-close" id="btnCloseMaybe">Entendido</button>
-        </div>
-    </div>
-
-    <!-- === LÓGICA JAVASCRIPT === -->
     <script>
-        /**
-         * CONFIGURACIÓN
-         */
-        const CONFIG = {
-            whatsappNumber: "595981771001", // Recuerda cambiar esto
-            whatsappMessage: "¡Hola! 🍷 Confirmo que sí acepto la cita. Nos vemos este sábado. ✨"
-        };
-
-        const envelopeWrapper = document.getElementById('envelopeWrapper');
-        const cardElement = document.getElementById('cardElement');
-        const btnYes = document.getElementById('btnYes');
-        const btnMaybe = document.getElementById('btnMaybe');
-        const btnNo = document.getElementById('btnNo');
-        
-        const modalYes = document.getElementById('modalYes');
-        const modalMaybe = document.getElementById('modalMaybe');
-        const btnCloseMaybe = document.getElementById('btnCloseMaybe');
-
-        // 1. Abrir el sobre
-        envelopeWrapper.addEventListener('click', (e) => {
-            if (!cardElement.contains(e.target)) {
-                envelopeWrapper.classList.add('open');
-            }
-        });
-
-        // 2. Botón "Sí"
-        btnYes.addEventListener('click', () => {
-            modalYes.classList.add('active');
-            const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(CONFIG.whatsappMessage)}`;
-            setTimeout(() => {
-                window.location.href = url;
-            }, 2000);
-        });
-
-        // 3. Botón "Tal Vez"
-        btnMaybe.addEventListener('click', () => {
-            modalMaybe.classList.add('active');
-        });
-
-        btnCloseMaybe.addEventListener('click', () => {
-            modalMaybe.classList.remove('active');
-        });
-
-        // 4. Botón "No"
-        const moveButtonNo = (e) => {
-            if(e.type === 'touchstart') e.preventDefault();
-
-            if (btnNo.style.position !== 'fixed') {
-                btnNo.style.position = 'fixed';
-                btnNo.style.width = btnNo.offsetWidth + 'px';
+        document.addEventListener('DOMContentLoaded', () => {
+            /* 1. Lluvia de Pétalos (Background Animation) */
+            const petalsContainer = document.getElementById('falling-petals');
+            const characters = ['🌸', '🌻', '💜', '✨', '🍃'];
+            
+            for (let i = 0; i < 35; i++) {
+                let petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.innerText = characters[Math.floor(Math.random() * characters.length)];
+                petal.style.left = `${Math.random() * 100}vw`;
+                petal.style.fontSize = `${Math.random() * 1 + 0.8}rem`;
+                petal.style.animationDuration = `${Math.random() * 4 + 4}s`; // 4s a 8s
+                petal.style.animationDelay = `${Math.random() * 5}s`;
+                petalsContainer.appendChild(petal);
             }
 
-            const padding = 20;
-            const maxX = window.innerWidth - btnNo.offsetWidth - padding;
-            const maxY = window.innerHeight - btnNo.offsetHeight - padding;
+            /* 2. Navegación SPA (Gestión de Vistas) */
+            const views = {
+                login: document.getElementById('view-login'),
+                menu: document.getElementById('view-menu'),
+                letter: document.getElementById('view-letter'),
+                music: document.getElementById('view-music'),
+                message: document.getElementById('view-message')
+            };
 
-            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+            function showView(viewId) {
+                Object.values(views).forEach(view => {
+                    view.classList.remove('active');
+                });
+                views[viewId].classList.add('active');
+            }
 
-            btnNo.style.left = `${randomX}px`;
-            btnNo.style.top = `${randomY}px`;
-        };
+            /* 3. Lógica: Login */
+            const loginInput = document.getElementById('login-input');
+            const btnUnlock = document.getElementById('btn-unlock');
 
-        btnNo.addEventListener('mouseover', moveButtonNo);
-        btnNo.addEventListener('touchstart', moveButtonNo, { passive: false });
-        btnNo.addEventListener('click', moveButtonNo);
+            function handleLogin() {
+                const val = loginInput.value.trim().toLowerCase();
+                if (val === 'cami') {
+                    showView('menu');
+                } else {
+                    loginInput.style.borderColor = 'red';
+                    loginInput.style.animation = 'float 0.3s ease-in-out 2';
+                    setTimeout(() => {
+                        loginInput.style.borderColor = 'var(--primary-light)';
+                        loginInput.style.animation = 'none';
+                    }, 800);
+                }
+            }
+
+            btnUnlock.addEventListener('click', handleLogin);
+            loginInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleLogin();
+            });
+
+            /* 4. Lógica: Menú Principal y Carrusel */
+            const menuCards = document.querySelectorAll('.menu-card');
+            const btnRandom = document.getElementById('btn-random');
+            const btnChoose = document.getElementById('btn-choose');
+            let spinInterval;
+            let currentSelection = 'view-letter'; // Default
+
+            // Seleccion manual
+            menuCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    menuCards.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    currentSelection = card.getAttribute('data-target');
+                });
+            });
+
+            // Giro Aleatorio
+            btnRandom.addEventListener('click', () => {
+                btnRandom.disabled = true;
+                btnChoose.disabled = true;
+                
+                let index = 0;
+                const speed = 100; // ms
+                
+                spinInterval = setInterval(() => {
+                    menuCards.forEach(c => c.classList.remove('selected'));
+                    menuCards[index].classList.add('selected');
+                    index = (index + 1) % menuCards.length;
+                }, speed);
+
+                // Detener después de 2 segundos en una carta aleatoria
+                setTimeout(() => {
+                    clearInterval(spinInterval);
+                    const finalIndex = Math.floor(Math.random() * menuCards.length);
+                    menuCards.forEach(c => c.classList.remove('selected'));
+                    menuCards[finalIndex].classList.add('selected');
+                    currentSelection = menuCards[finalIndex].getAttribute('data-target');
+                    
+                    btnRandom.disabled = false;
+                    btnChoose.disabled = false;
+                }, 2000);
+            });
+
+            // Botón Elegir
+            btnChoose.addEventListener('click', () => {
+                showView(currentSelection.replace('view-', ''));
+            });
+
+            /* 5. Lógica: Carta Interactiva (Typewriter & SVG Animation Avanzada) */
+            const btnSeed = document.getElementById('btn-seed');
+            const treeContainer = document.getElementById('tree-container');
+            const svgTree = document.getElementById('svg-tree');
+            const typewriterEl = document.getElementById('typewriter-text');
+            const letterTitle = document.getElementById('letter-title');
+            
+            const letterMessage = "Te dejo este detalle para demostrarte cuánto me encanta conocer cada pedacito de ti día a día, esperando que sea la primera de varias primaveras en la que pueda sacarte una linda sonrisa.";
+            let typewriterTimeouts = [];
+
+            btnSeed.addEventListener('click', () => {
+                // Ocultar botón y título inicial
+                btnSeed.style.display = 'none';
+                letterTitle.style.display = 'none';
+                
+                // Mostrar y animar árbol por fases
+                treeContainer.classList.add('active');
+                setTimeout(() => {
+                    svgTree.classList.add('grown');
+                }, 100);
+
+                // Efecto Typewriter
+                typewriterEl.innerHTML = '';
+                let i = 0;
+                
+                function typeWriter() {
+                    if (i < letterMessage.length) {
+                        typewriterEl.innerHTML += letterMessage.charAt(i);
+                        i++;
+                        typewriterTimeouts.push(setTimeout(typeWriter, 45)); // Velocidad de escritura
+                    }
+                }
+                
+                // Iniciar escritura después de que el árbol empiece a crecer visualmente
+                setTimeout(typeWriter, 1200);
+            });
+
+            /* 6. Lógica: Botones "Volver al Menú" (Reset states) */
+            document.querySelectorAll('.btn-back').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Resetear estado de la carta por si se vuelve a entrar
+                    typewriterTimeouts.forEach(clearTimeout);
+                    typewriterTimeouts = [];
+                    typewriterEl.innerHTML = '';
+                    btnSeed.style.display = 'inline-flex';
+                    letterTitle.style.display = 'block';
+                    treeContainer.classList.remove('active');
+                    svgTree.classList.remove('grown');
+                    
+                    showView('menu');
+                });
+            });
+        });
     </script>
 </body>
 </html>
